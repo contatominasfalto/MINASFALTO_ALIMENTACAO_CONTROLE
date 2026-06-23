@@ -246,9 +246,10 @@ h3 {
 }
 
 .launch-layout {
+    align-items: start;
     display: grid;
     gap: 20px;
-    grid-template-columns: minmax(420px, 560px) minmax(0, 1fr);
+    grid-template-columns: minmax(420px, 500px) minmax(0, 1fr);
 }
 
 .form-panel {
@@ -272,6 +273,11 @@ textarea {
     font: inherit;
     padding: 10px 12px;
     width: 100%;
+}
+
+input,
+select {
+    min-height: 42px;
 }
 
 button {
@@ -347,6 +353,11 @@ button:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.note-form > h3,
+.history-panel h3 {
+    line-height: 1.2;
+}
+
 .bottom-fields {
     align-items: start;
 }
@@ -366,6 +377,9 @@ button:hover {
 .items-list {
     display: grid;
     gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 4px;
 }
 
 .item-row {
@@ -381,6 +395,79 @@ button:hover {
 
 .history-panel {
     min-width: 0;
+}
+
+.history-panel .table-wrap {
+    max-height: 560px;
+    overflow: auto;
+}
+
+.history-panel table {
+    table-layout: fixed;
+    min-width: 860px;
+}
+
+.history-panel th,
+.history-panel td {
+    font-size: 12px;
+    padding: 10px 8px;
+    vertical-align: top;
+}
+
+.history-panel th:nth-child(1),
+.history-panel td:nth-child(1) {
+    width: 64px;
+}
+
+.history-panel th:nth-child(2),
+.history-panel td:nth-child(2) {
+    width: 118px;
+}
+
+.history-panel th:nth-child(3),
+.history-panel td:nth-child(3) {
+    width: 92px;
+}
+
+.history-panel th:nth-child(4),
+.history-panel td:nth-child(4) {
+    width: 80px;
+}
+
+.history-panel th:nth-child(6),
+.history-panel td:nth-child(6),
+.history-panel th:nth-child(7),
+.history-panel td:nth-child(7),
+.history-panel th:nth-child(8),
+.history-panel td:nth-child(8) {
+    width: 78px;
+}
+
+.history-panel th:nth-child(9),
+.history-panel td:nth-child(9) {
+    width: 132px;
+}
+
+.employees-cell {
+    max-width: 280px;
+}
+
+.employees-cell summary {
+    color: var(--text);
+    cursor: pointer;
+    line-height: 1.3;
+}
+
+.employees-detail {
+    background: #fbfaf7;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-top: 8px;
+    max-height: 140px;
+    overflow-y: auto;
+    padding: 8px;
 }
 
 .actions form {

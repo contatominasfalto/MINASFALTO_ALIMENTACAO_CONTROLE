@@ -2,7 +2,7 @@ from flask import Flask, redirect, render_template, request, send_from_directory
 from flask_session import Session
 
 from config import Config
-from controllers.auth_controller import auth_bp
+from controllers.auth_controller import auth_bp, sessao_autenticada
 from controllers.cadastro_controller import cadastro_bp
 from controllers.refeicao_controller import refeicao_bp
 from controllers.relatorio_controller import relatorio_bp
@@ -30,7 +30,8 @@ def create_app():
         if request.endpoint in rotas_livres:
             return None
 
-        if not session.get("usuario_logado"):
+        if not sessao_autenticada():
+            session.clear()
             next_url = request.full_path if request.query_string else request.path
             return redirect(url_for("auth.login", next=next_url))
 

@@ -177,4 +177,15 @@ def _agrupar_refeicoes_por_nota(refeicoes):
         nota["valor_extra"] += refeicao["valor_extra"] or 0
         nota["valor"] += refeicao["valor"] or 0
 
+    for nota in notas:
+        total_funcionarios = len(nota["funcionarios"])
+        primeiros = nota["funcionarios"][:3]
+        nota["funcionarios_resumo"] = ", ".join(primeiros)
+
+        if total_funcionarios > 3:
+            nota["funcionarios_resumo"] += f" + {total_funcionarios - 3} funcionario(s)"
+
+        nota["funcionarios_detalhe"] = ", ".join(nota["funcionarios"])
+        nota["total_funcionarios"] = total_funcionarios
+
     return notas

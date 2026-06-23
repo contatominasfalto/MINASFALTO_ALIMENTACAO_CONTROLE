@@ -244,6 +244,7 @@ def _pdf_chart(x, y, width, height, contexto, relatorio):
     mode = chart.get("mode", "number")
     comandos = []
     comandos.extend(_pdf_text(x, y + height + 14, "Grafico do relatorio selecionado", 11, "0.18 0.18 0.19"))
+    comandos.extend(_pdf_text(x + width - 220, y + height + 14, f"Indicador: {relatorio['titulo']}"[:42], 8, "0.31 0.30 0.28"))
     comandos.extend(_pdf_rect(x, y, width, height, "1 1 1", "0.86 0.81 0.72"))
 
     if not labels:
@@ -251,30 +252,47 @@ def _pdf_chart(x, y, width, height, contexto, relatorio):
         return comandos
 
     plot_x = x + 48
-    plot_y = y + 48
+    plot_y = y + 72
     plot_w = width - 72
-    plot_h = height - 82
+    plot_h = height - 124
     max_value = max(max(values), 1)
 
     for step in range(0, 6):
         line_y = plot_y + (plot_h / 5) * step
-        value = max_value - (max_value / 5) * step
+        value = (max_value / 5) * step
         comandos.append("0.86 0.83 0.77 RG")
         comandos.append(f"0.6 w {plot_x:.2f} {line_y:.2f} m {plot_x + plot_w:.2f} {line_y:.2f} l S")
         comandos.extend(_pdf_text(x + 8, line_y - 3, _valor_grafico(value, mode), 7, "0.40 0.46 0.53"))
 
-    gap = 4
+    gap = 3 if len(labels) > 50 else 4
     bar_w = max(3, (plot_w - gap * (len(labels) - 1)) / max(len(labels), 1))
+    label_font = 4 if len(labels) > 24 else 5
+    value_font = 5 if len(labels) > 55 else 6
+    label_limit = 14 if len(labels) > 24 else 18
 
     for index, (label, value) in enumerate(zip(labels, values)):
         bar_h = (value / max_value) * plot_h
         bar_x = plot_x + index * (bar_w + gap)
         comandos.extend(_pdf_rect(bar_x, plot_y, bar_w, bar_h, "0.96 0.65 0.16"))
+        comandos.extend(
+            _pdf_text_centered(
+                bar_x + bar_w / 2,
+                plot_y + bar_h + 4,
+                _valor_grafico(value, mode),
+                value_font,
+                "0.18 0.18 0.19",
+            )
+        )
+        comandos.extend(
+            _pdf_text_rotated(
+                bar_x + bar_w / 2 - 1,
+                plot_y - 6,
+                str(label)[:label_limit],
+                label_font,
+                "0.31 0.30 0.28",
+            )
+        )
 
-        if len(labels) <= 36:
-            comandos.extend(_pdf_text_rotated(bar_x + bar_w / 2 - 2, plot_y - 6, str(label)[:22], 6, "0.31 0.36 0.43"))
-
-    comandos.extend(_pdf_text(plot_x, y + 12, f"Indicador: {relatorio['titulo']}", 8, "0.31 0.30 0.28"))
     return comandos
 
 
@@ -352,10 +370,15 @@ def _pdf_text_rotated(x, y, texto, size=7, color="0 0 0"):
         "BT",
         f"{color} rg",
         f"/F1 {size} Tf",
-        f"0 1 -1 0 {x:.2f} {y:.2f} Tm",
+        f"0 -1 1 0 {x:.2f} {y:.2f} Tm",
         f"({_pdf_escape(texto)}) Tj",
         "ET",
     ]
+
+
+def _pdf_text_centered(x, y, texto, size=7, color="0 0 0"):
+    width = len(str(texto)) * size * 0.28
+    return _pdf_text(x - width, y, texto, size, color)
 
 
 def _pdf_rect(x, y, width, height, fill, stroke=None):

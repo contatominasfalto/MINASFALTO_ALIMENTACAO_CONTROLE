@@ -123,7 +123,12 @@
                         <td>{{ nota.fornecedor_nome }}</td>
                         <td>{{ nota.data_refeicao }}</td>
                         <td>{{ nota.tipos|join(", ") }}</td>
-                        <td>{{ nota.funcionarios|join(", ") }}</td>
+                        <td class="employees-cell">
+                            <details>
+                                <summary>{{ nota.funcionarios_resumo }}</summary>
+                                <div class="employees-detail">{{ nota.funcionarios_detalhe }}</div>
+                            </details>
+                        </td>
                         <td>{{ nota.quantidade }}</td>
                         <td>R$ {{ "%.2f"|format(nota.valor_extra or 0) }}</td>
                         <td>R$ {{ "%.2f"|format(nota.valor or 0) }}</td>
