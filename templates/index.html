@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Visao geral</p>
+        <h2>Dashboard de alimentacao</h2>
+    </div>
+</section>
+
+<section class="metrics">
+    <article class="metric-card">
+        <span>Funcionarios</span>
+        <strong>{{ total_funcionarios }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Refeicoes lancadas</span>
+        <strong>{{ total_refeicoes }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Custo total</span>
+        <strong>R$ {{ "%.2f"|format(custo_total or 0) }}</strong>
+    </article>
+</section>
+
+<section class="panel">
+    <header>
+        <h3>Ultimos lancamentos</h3>
+    </header>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Funcionario</th>
+                    <th>Tipo</th>
+                    <th>Data</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for refeicao in ultimas_refeicoes %}
+                <tr>
+                    <td>{{ refeicao.funcionario_nome }}</td>
+                    <td>{{ refeicao.tipo|capitalize }}</td>
+                    <td>{{ refeicao.data_refeicao }}</td>
+                    <td>R$ {{ "%.2f"|format(refeicao.valor or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">Nenhum lancamento encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

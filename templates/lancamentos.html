@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Operacao</p>
+        <h2>Lancamento de refeicoes</h2>
+    </div>
+</section>
+
+<section class="launch-layout">
+    <form method="post" class="panel form-panel note-form">
+        {% if nota_edicao %}
+            <input type="hidden" name="editando" value="1">
+            <input type="hidden" name="original_numero_nota" value="{{ nota_edicao.original_numero_nota }}">
+            <input type="hidden" name="original_data_refeicao" value="{{ nota_edicao.original_data_refeicao }}">
+            <input type="hidden" name="original_fornecedor_id" value="{{ nota_edicao.original_fornecedor_id }}">
+            <input type="hidden" name="original_refeicao_id" value="{{ nota_edicao.original_refeicao_id or '' }}">
+        {% endif %}
+        <h3>{{ "Editar nota" if nota_edicao else "Nova nota" }}</h3>
+        <div class="note-fields">
+            <label>
+                Restaurante
+                <select name="fornecedor_id" required>
+                    <option value="">Selecione</option>
+                    {% for fornecedor in fornecedores %}
+                        <option value="{{ fornecedor.id }}" data-valor="{{ fornecedor.valor_refeicao }}" {% if nota_edicao and nota_edicao.fornecedor_id == fornecedor.id %}selected{% endif %}>{{ fornecedor.nome }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Numero da nota
+                <input type="text" name="numero_nota" value="{{ nota_edicao.numero_nota if nota_edicao else '' }}">
+            </label>
+            <label>
+                Tipo
+                <select name="tipo" required>
+                    {% for tipo in tipos %}
+                        <option value="{{ tipo }}" {% if nota_edicao and nota_edicao.tipo == tipo %}selected{% endif %}>{{ tipo|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Data
+                <input type="date" name="data_refeicao" value="{{ nota_edicao.data_refeicao if nota_edicao else '' }}" required>
+            </label>
+        </div>
+
+        <div class="contract-preview">
+            Valor contratado: <strong id="valor-contratado">R$ 0,00</strong>
+        </div>
+
+        <section class="items-editor">
+            <div class="items-header">
+                <h3>Funcionarios da nota</h3>
+                <button class="button secondary small" type="button" id="adicionar-funcionario">Adicionar funcionario</button>
+            </div>
+            <div id="itens-nota" class="items-list">
+                {% set itens_form = nota_edicao.itens if nota_edicao else [none] %}
+                {% for item in itens_form %}
+                <div class="item-row">
+                    <label>
+                        Funcionario
+                        <select name="funcionario_id" required>
+                            <option value="">Selecione</option>
+                            {% for funcionario in funcionarios %}
+                                <option value="{{ funcionario.id }}" {% if item and item.funcionario_id == funcionario.id %}selected{% endif %}>{{ funcionario.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Qtd.
+                        <input type="number" name="quantidade" min="1" step="1" value="{{ item.quantidade if item else 1 }}" required>
+                    </label>
+                    <button class="danger small remover-funcionario" type="button">Remover</button>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="note-fields bottom-fields">
+            <label>
+                Valor extra da nota
+                <input type="number" name="valor_extra" min="0" step="0.01" value="{{ nota_edicao.valor_extra if nota_edicao else 0 }}">
+            </label>
+            <label>
+                Observacao
+                <textarea name="observacao" rows="3">{{ nota_edicao.observacao if nota_edicao else '' }}</textarea>
+            </label>
+        </div>
+
+        <div class="button-row">
+            <button type="submit">{{ "Salvar alteracoes" if nota_edicao else "Lancar nota" }}</button>
+            {% if nota_edicao %}
+                <a class="button secondary" href="{{ url_for('refeicoes.index') }}">Cancelar</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <section class="panel history-panel">
+        <header>
+            <h3>Historico por nota</h3>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nota</th>
+                        <th>Restaurante</th>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Funcionarios</th>
+                        <th>Qtd.</th>
+                        <th>Extra</th>
+                        <th>Valor</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nota in notas %}
+                    <tr>
+                        <td>{{ nota.numero_nota }}</td>
+                        <td>{{ nota.fornecedor_nome }}</td>
+                        <td>{{ nota.data_refeicao }}</td>
+                        <td>{{ nota.tipos|join(", ") }}</td>
+                        <td>{{ nota.funcionarios|join(", ") }}</td>
+                        <td>{{ nota.quantidade }}</td>
+                        <td>R$ {{ "%.2f"|format(nota.valor_extra or 0) }}</td>
+                        <td>R$ {{ "%.2f"|format(nota.valor or 0) }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="button small secondary" href="{{ url_for('refeicoes.index', editar=1, numero_nota=nota.numero_nota_param, data_refeicao=nota.data_refeicao, fornecedor_id=nota.fornecedor_id, refeicao_id=nota.refeicao_id or '') }}">Editar</a>
+                                <form method="post" action="{{ url_for('refeicoes.excluir_nota') }}" onsubmit="return confirm('Excluir esta nota e todos os funcionarios lancados nela?');">
+                                    <input type="hidden" name="numero_nota" value="{{ nota.numero_nota_param }}">
+                                    <input type="hidden" name="data_refeicao" value="{{ nota.data_refeicao }}">
+                                    <input type="hidden" name="fornecedor_id" value="{{ nota.fornecedor_id }}">
+                                    <input type="hidden" name="refeicao_id" value="{{ nota.refeicao_id or '' }}">
+                                    <button class="danger small" type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">Nenhuma nota lancada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

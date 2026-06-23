@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Base do sistema</p>
+        <h2>Cadastros</h2>
+    </div>
+</section>
+
+<section class="cadastro-layout">
+    <form method="post" class="panel form-panel">
+        <input type="hidden" name="cadastro_tipo" value="funcionario">
+        {% if funcionario_edicao %}
+            <input type="hidden" name="id" value="{{ funcionario_edicao.id }}">
+        {% endif %}
+        <h3>{{ "Editar funcionario" if funcionario_edicao else "Novo funcionario" }}</h3>
+        <label>
+            Nome
+            <input type="text" name="nome" value="{{ funcionario_edicao.nome if funcionario_edicao else '' }}" required>
+        </label>
+        <label>
+            Setor
+            <input type="text" name="setor" value="{{ funcionario_edicao.setor if funcionario_edicao else '' }}" required>
+        </label>
+        {% if funcionario_edicao %}
+        <label>
+            Status
+            <select name="ativo">
+                <option value="1" {% if funcionario_edicao.ativo %}selected{% endif %}>Ativo</option>
+                <option value="0" {% if not funcionario_edicao.ativo %}selected{% endif %}>Inativo</option>
+            </select>
+        </label>
+        {% endif %}
+        <div class="button-row">
+            <button type="submit">{{ "Salvar alteracoes" if funcionario_edicao else "Cadastrar funcionario" }}</button>
+            {% if funcionario_edicao %}
+                <a class="button secondary" href="{{ url_for('cadastros.index') }}">Cancelar</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <form method="post" class="panel form-panel">
+        <input type="hidden" name="cadastro_tipo" value="custo">
+        {% if custo_edicao %}
+            <input type="hidden" name="id" value="{{ custo_edicao.id }}">
+        {% endif %}
+        <h3>{{ "Editar custo" if custo_edicao else "Novo custo" }}</h3>
+        <label>
+            Descricao
+            <input type="text" name="descricao" value="{{ custo_edicao.descricao if custo_edicao else '' }}" required>
+        </label>
+        <label>
+            Categoria
+            <select name="categoria" required>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria }}" {% if custo_edicao and custo_edicao.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Data
+            <input type="date" name="data_custo" value="{{ custo_edicao.data_custo if custo_edicao else '' }}" required>
+        </label>
+        <label>
+            Valor
+            <input type="number" name="valor" min="0" step="0.01" value="{{ custo_edicao.valor if custo_edicao else '' }}" required>
+        </label>
+        <div class="button-row">
+            <button type="submit">{{ "Salvar alteracoes" if custo_edicao else "Cadastrar custo" }}</button>
+            {% if custo_edicao %}
+                <a class="button secondary" href="{{ url_for('cadastros.index') }}">Cancelar</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <form method="post" class="panel form-panel">
+        <input type="hidden" name="cadastro_tipo" value="fornecedor">
+        {% if fornecedor_edicao %}
+            <input type="hidden" name="id" value="{{ fornecedor_edicao.id }}">
+        {% endif %}
+        <h3>{{ "Editar restaurante" if fornecedor_edicao else "Novo restaurante" }}</h3>
+        <label>
+            Restaurante / fornecedor
+            <input type="text" name="nome" value="{{ fornecedor_edicao.nome if fornecedor_edicao else '' }}" required>
+        </label>
+        <label>
+            Valor contratado por alimentacao
+            <input type="number" name="valor_refeicao" min="0" step="0.01" value="{{ fornecedor_edicao.valor_refeicao if fornecedor_edicao else '' }}" required>
+        </label>
+        {% if fornecedor_edicao %}
+        <label>
+            Status
+            <select name="ativo">
+                <option value="1" {% if fornecedor_edicao.ativo %}selected{% endif %}>Ativo</option>
+                <option value="0" {% if not fornecedor_edicao.ativo %}selected{% endif %}>Inativo</option>
+            </select>
+        </label>
+        {% endif %}
+        <div class="button-row">
+            <button type="submit">{{ "Salvar alteracoes" if fornecedor_edicao else "Cadastrar restaurante" }}</button>
+            {% if fornecedor_edicao %}
+                <a class="button secondary" href="{{ url_for('cadastros.index') }}">Cancelar</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="cadastro-tables">
+    <section class="panel">
+        <header>
+            <h3>Funcionarios cadastrados</h3>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Setor</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for funcionario in funcionarios %}
+                    <tr>
+                        <td>{{ funcionario.nome }}</td>
+                        <td>{{ funcionario.setor }}</td>
+                        <td>{{ "Ativo" if funcionario.ativo else "Inativo" }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="button small secondary" href="{{ url_for('cadastros.index', editar_funcionario=funcionario.id) }}">Editar</a>
+                                <form method="post" action="{{ url_for('cadastros.excluir_funcionario', funcionario_id=funcionario.id) }}" onsubmit="return confirm('Excluir este funcionario?');">
+                                    <button class="danger small" type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">Nenhum funcionario cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <header>
+            <h3>Restaurantes cadastrados</h3>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Restaurante / fornecedor</th>
+                        <th>Valor por alimentacao</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fornecedor in fornecedores %}
+                    <tr>
+                        <td>{{ fornecedor.nome }}</td>
+                        <td>R$ {{ "%.2f"|format(fornecedor.valor_refeicao or 0) }}</td>
+                        <td>{{ "Ativo" if fornecedor.ativo else "Inativo" }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="button small secondary" href="{{ url_for('cadastros.index', editar_fornecedor=fornecedor.id) }}">Editar</a>
+                                <form method="post" action="{{ url_for('cadastros.excluir_fornecedor', fornecedor_id=fornecedor.id) }}" onsubmit="return confirm('Excluir este restaurante/fornecedor?');">
+                                    <button class="danger small" type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">Nenhum restaurante cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <header>
+            <h3>Custos cadastrados</h3>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descricao</th>
+                        <th>Categoria</th>
+                        <th>Data</th>
+                        <th>Valor</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for custo in custos %}
+                    <tr>
+                        <td>{{ custo.descricao }}</td>
+                        <td>{{ custo.categoria }}</td>
+                        <td>{{ custo.data_custo }}</td>
+                        <td>R$ {{ "%.2f"|format(custo.valor or 0) }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="button small secondary" href="{{ url_for('cadastros.index', editar_custo=custo.id) }}">Editar</a>
+                                <form method="post" action="{{ url_for('cadastros.excluir_custo', custo_id=custo.id) }}" onsubmit="return confirm('Excluir este custo?');">
+                                    <button class="danger small" type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">Nenhum custo cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

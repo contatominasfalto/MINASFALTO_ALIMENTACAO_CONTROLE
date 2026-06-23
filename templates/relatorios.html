@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Analise</p>
+        <h2>Relatorios</h2>
+    </div>
+</section>
+
+<form method="get" class="panel report-filters">
+    <label>
+        Tipo de relatorio
+        <select name="tipo_relatorio">
+            {% for valor, texto in opcoes_relatorio %}
+                <option value="{{ valor }}" {% if tipo_relatorio == valor %}selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Inicio
+        <input type="date" name="data_inicio" value="{{ data_inicio or '' }}">
+    </label>
+    <label>
+        Fim
+        <input type="date" name="data_fim" value="{{ data_fim or '' }}">
+    </label>
+    <button type="submit">Gerar relatorio</button>
+    <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
+    <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
+</form>
+
+<section class="metrics">
+    <article class="metric-card">
+        <span>Total de alimentacoes</span>
+        <strong>{{ total_quantidade }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Valor total</span>
+        <strong>R$ {{ "%.2f"|format(total_valor or 0) }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Itens no relatorio</span>
+        <strong>{{ dados|length }}</strong>
+    </article>
+</section>
+
+<section class="panel chart-panel">
+    <header>
+        <h3>{{ relatorio.titulo }}</h3>
+    </header>
+    <div class="chart-wrap">
+        <canvas id="report-chart" height="360"></canvas>
+    </div>
+    <script id="report-chart-data" type="application/json">{{ chart_data|safe }}</script>
+</section>
+
+<section class="panel">
+    <header>
+        <h3>Dados do relatorio</h3>
+    </header>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ relatorio.rotulo }}</th>
+                    <th>Qtd.</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in dados %}
+                <tr>
+                    <td>{{ item.nome or item.categoria }}</td>
+                    <td>{{ item.quantidade }}</td>
+                    <td>R$ {{ "%.2f"|format(item.total or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">Sem dados no periodo.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

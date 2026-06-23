@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema de Alimentacao Minasfalto</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand-block">
+            <img src="{{ url_for('logo') }}" alt="Minasfalto" class="brand-logo">
+            <div>
+                <h1>Minasfalto</h1>
+                <span>Alimentacao</span>
+            </div>
+        </div>
+        <nav>
+            <a href="{{ url_for('index') }}">Dashboard</a>
+            <a href="{{ url_for('cadastros.index') }}">Cadastros</a>
+            <a href="{{ url_for('refeicoes.index') }}">Lancamentos</a>
+            <a href="{{ url_for('relatorios.index') }}">Relatorios</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <div class="top-brand">
+            <img src="{{ url_for('logo') }}" alt="Minasfalto">
+            <span>Sistema de controle de alimentacao</span>
+            <a class="logout-link" href="{{ url_for('auth.logout') }}">Sair</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
