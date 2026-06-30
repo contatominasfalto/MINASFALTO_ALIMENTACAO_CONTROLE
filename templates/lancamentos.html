@@ -129,9 +129,9 @@
                                 <div class="employees-detail">{{ nota.funcionarios_detalhe }}</div>
                             </details>
                         </td>
-                        <td>{{ nota.quantidade }}</td>
-                        <td>R$ {{ "%.2f"|format(nota.valor_extra or 0) }}</td>
-                        <td>R$ {{ "%.2f"|format(nota.valor or 0) }}</td>
+                        <td>{{ nota.quantidade|inteiro }}</td>
+                        <td>{{ nota.valor_extra|moeda }}</td>
+                        <td>{{ nota.valor|moeda }}</td>
                         <td>
                             <div class="actions">
                                 <a class="button small secondary" href="{{ url_for('refeicoes.index', editar=1, numero_nota=nota.numero_nota_param, data_refeicao=nota.data_refeicao, fornecedor_id=nota.fornecedor_id, refeicao_id=nota.refeicao_id or '') }}">Editar</a>

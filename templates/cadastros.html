@@ -164,7 +164,7 @@
                     {% for fornecedor in fornecedores %}
                     <tr>
                         <td>{{ fornecedor.nome }}</td>
-                        <td>R$ {{ "%.2f"|format(fornecedor.valor_refeicao or 0) }}</td>
+                        <td>{{ fornecedor.valor_refeicao|moeda }}</td>
                         <td>{{ "Ativo" if fornecedor.ativo else "Inativo" }}</td>
                         <td>
                             <div class="actions">
@@ -206,7 +206,7 @@
                         <td>{{ custo.descricao }}</td>
                         <td>{{ custo.categoria }}</td>
                         <td>{{ custo.data_custo }}</td>
-                        <td>R$ {{ "%.2f"|format(custo.valor or 0) }}</td>
+                        <td>{{ custo.valor|moeda }}</td>
                         <td>
                             <div class="actions">
                                 <a class="button small secondary" href="{{ url_for('cadastros.index', editar_custo=custo.id) }}">Editar</a>

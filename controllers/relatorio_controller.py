@@ -178,8 +178,8 @@ def _montar_excel_html(contexto):
             f"""
             <tr>
                 <td>{escape(str(nome))}</td>
-                <td>{quantidade}</td>
-                <td>{total:.2f}</td>
+                <td>{_inteiro(quantidade)}</td>
+                <td>{_moeda(total)}</td>
             </tr>
             """
         )
@@ -217,8 +217,8 @@ def _montar_excel_html(contexto):
                 {''.join(linhas)}
                 <tr>
                     <th>Total geral</th>
-                    <th>{contexto["total_quantidade"]}</th>
-                    <th>{contexto["total_valor"]:.2f}</th>
+                    <th>{_inteiro(contexto["total_quantidade"])}</th>
+                    <th>{_moeda(contexto["total_valor"])}</th>
                 </tr>
             </tbody>
         </table>
@@ -269,7 +269,7 @@ def _pdf_primeira_pagina(contexto, relatorio, periodo, linhas):
     comandos.extend(_pdf_text(190, 568, relatorio["titulo"], 17, "0.18 0.18 0.19"))
     comandos.extend(_pdf_text(190, 550, f"Periodo: {periodo}", 9, "0.31 0.30 0.28"))
     comandos.extend(
-        _pdf_card(40, 492, 220, 42, "Total de alimentacoes", str(contexto["total_quantidade"]))
+        _pdf_card(40, 492, 220, 42, "Total de alimentacoes", _inteiro(contexto["total_quantidade"]))
     )
     comandos.extend(_pdf_card(278, 492, 220, 42, "Valor total", _moeda(contexto["total_valor"])))
     comandos.extend(_pdf_card(516, 492, 220, 42, "Itens no relatorio", str(len(contexto["dados"]))))
@@ -384,7 +384,7 @@ def _pdf_table(x, y, width, relatorio, linhas, max_rows=18):
         fill = "1 1 1" if index % 2 == 0 else "0.97 0.98 0.99"
         comandos.extend(_pdf_rect(x, row_y, width, row_h, fill, "0.88 0.91 0.94"))
         comandos.extend(_pdf_text(x + 8, row_y + 5, str(linha["nome"])[:62], 8, "0.08 0.12 0.20"))
-        comandos.extend(_pdf_text(x + width - 210, row_y + 5, str(linha["quantidade"]), 8, "0.08 0.12 0.20"))
+        comandos.extend(_pdf_text(x + width - 210, row_y + 5, _inteiro(linha["quantidade"]), 8, "0.08 0.12 0.20"))
         comandos.extend(_pdf_text(x + width - 120, row_y + 5, _moeda(linha["total"]), 8, "0.08 0.12 0.20"))
 
     return comandos
@@ -514,10 +514,14 @@ def _moeda(valor):
     return f"R$ {float(valor or 0):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def _inteiro(valor):
+    return f"{int(float(valor or 0)):,}".replace(",", ".")
+
+
 def _valor_grafico(valor, mode):
     if mode == "currency":
-        return _moeda(valor).replace(",00", "")
-    return str(round(valor))
+        return _moeda(valor)
+    return _inteiro(round(valor))
 
 
 def _nome_arquivo(titulo, extensao):

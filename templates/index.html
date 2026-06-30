@@ -19,7 +19,7 @@
     </article>
     <article class="metric-card">
         <span>Custo total</span>
-        <strong>R$ {{ "%.2f"|format(custo_total or 0) }}</strong>
+        <strong>{{ custo_total|moeda }}</strong>
     </article>
 </section>
 
@@ -43,7 +43,7 @@
                     <td>{{ refeicao.funcionario_nome }}</td>
                     <td>{{ refeicao.tipo|capitalize }}</td>
                     <td>{{ refeicao.data_refeicao }}</td>
-                    <td>R$ {{ "%.2f"|format(refeicao.valor or 0) }}</td>
+                    <td>{{ refeicao.valor|moeda }}</td>
                 </tr>
                 {% else %}
                 <tr>

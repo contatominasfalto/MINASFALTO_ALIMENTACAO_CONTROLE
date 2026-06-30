@@ -33,11 +33,11 @@
 <section class="metrics">
     <article class="metric-card">
         <span>Total de alimentacoes</span>
-        <strong>{{ total_quantidade }}</strong>
+        <strong>{{ total_quantidade|inteiro }}</strong>
     </article>
     <article class="metric-card">
         <span>Valor total</span>
-        <strong>R$ {{ "%.2f"|format(total_valor or 0) }}</strong>
+        <strong>{{ total_valor|moeda }}</strong>
     </article>
     <article class="metric-card">
         <span>Itens no relatorio</span>
@@ -72,8 +72,8 @@
                 {% for item in dados %}
                 <tr>
                     <td>{{ item.nome or item.categoria }}</td>
-                    <td>{{ item.quantidade }}</td>
-                    <td>R$ {{ "%.2f"|format(item.total or 0) }}</td>
+                    <td>{{ item.quantidade|inteiro }}</td>
+                    <td>{{ item.total|moeda }}</td>
                 </tr>
                 {% else %}
                 <tr>

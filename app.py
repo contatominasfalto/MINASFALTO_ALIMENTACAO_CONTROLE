@@ -12,11 +12,22 @@ from models.funcionario import Funcionario
 from models.refeicao import Refeicao
 
 
+def formatar_moeda(valor):
+    numero = float(valor or 0)
+    return f"R$ {numero:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def formatar_inteiro(valor):
+    return f"{int(float(valor or 0)):,}".replace(",", ".")
+
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     Session(app)
     init_database()
+    app.add_template_filter(formatar_moeda, "moeda")
+    app.add_template_filter(formatar_inteiro, "inteiro")
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(cadastro_bp)
