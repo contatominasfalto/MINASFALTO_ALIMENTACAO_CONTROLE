@@ -26,7 +26,6 @@
         <input type="date" name="data_fim" value="{{ data_fim or '' }}">
     </label>
     <button type="submit">Gerar relatorio</button>
-    <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
     <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
 </form>
 
