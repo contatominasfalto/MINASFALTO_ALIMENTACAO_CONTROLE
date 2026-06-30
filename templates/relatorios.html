@@ -49,6 +49,12 @@
     <header>
         <h3>{{ relatorio.titulo }}</h3>
     </header>
+    {% if dados|length > 20 %}
+    <div class="chart-scroll-hint">
+        <span>↔</span>
+        Deslize a barra horizontal para visualizar todos os {{ relatorio.rotulo_itens|lower }}.
+    </div>
+    {% endif %}
     <div class="chart-wrap">
         <canvas id="report-chart" height="360"></canvas>
     </div>

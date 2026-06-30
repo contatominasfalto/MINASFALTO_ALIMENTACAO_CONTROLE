@@ -77,11 +77,16 @@ function renderBarChart(canvas, data) {
     const mode = data.mode || "number";
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(rect.width, 320) * dpr;
+    const slotWidth = labels.length > 20 ? 36 : 48;
+    const chartWidth = Math.max(rect.width, labels.length * slotWidth + 112, 760);
+
+    canvas.style.width = `${chartWidth}px`;
+    canvas.style.height = "360px";
+    canvas.width = chartWidth * dpr;
     canvas.height = 360 * dpr;
     ctx.scale(dpr, dpr);
 
-    const width = canvas.width / dpr;
+    const width = chartWidth;
     const height = canvas.height / dpr;
     const padding = { top: 24, right: 24, bottom: 112, left: 64 };
     const plotWidth = width - padding.left - padding.right;
@@ -113,8 +118,8 @@ function renderBarChart(canvas, data) {
         return;
     }
 
-    const gap = 8;
-    const barWidth = Math.max(10, (plotWidth - gap * (labels.length - 1)) / labels.length);
+    const gap = labels.length > 20 ? 10 : 12;
+    const barWidth = Math.max(12, (plotWidth - gap * (labels.length - 1)) / Math.max(labels.length, 1));
 
     labels.forEach((label, index) => {
         const value = values[index] || 0;

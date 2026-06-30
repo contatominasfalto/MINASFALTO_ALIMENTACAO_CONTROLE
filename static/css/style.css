@@ -684,13 +684,50 @@ th {
 .chart-wrap {
     min-height: 360px;
     overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+    scrollbar-color: var(--primary) #eee8df;
+    scrollbar-width: thin;
     width: 100%;
+}
+
+.chart-wrap::-webkit-scrollbar {
+    height: 12px;
+}
+
+.chart-wrap::-webkit-scrollbar-track {
+    background: #eee8df;
+    border-radius: 999px;
+}
+
+.chart-wrap::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border: 3px solid #eee8df;
+    border-radius: 999px;
 }
 
 .chart-wrap canvas {
     display: block;
     min-width: 760px;
-    width: 100%;
+    max-width: none;
+}
+
+.chart-scroll-hint {
+    align-items: center;
+    background: var(--primary-soft);
+    border: 1px solid #f4c46f;
+    border-radius: 6px;
+    color: #7c4704;
+    display: flex;
+    font-size: 12px;
+    gap: 8px;
+    margin: -4px 0 12px;
+    padding: 8px 10px;
+}
+
+.chart-scroll-hint span {
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .chart-panel header {
