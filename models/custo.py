@@ -47,6 +47,19 @@ class Custo:
         return result["total"] if result else 0
 
     @staticmethod
+    def estatisticas_dashboard():
+        return fetch_one(
+            """
+            SELECT
+                COALESCE(SUM(valor), 0) AS total,
+                COALESCE(SUM(CASE
+                    WHEN data_custo >= DATE_FORMAT(CURDATE(), '%%Y-%%m-01')
+                    THEN valor ELSE 0 END), 0) AS total_mes
+            FROM custos
+            """
+        ) or {"total": 0, "total_mes": 0}
+
+    @staticmethod
     def resumo_custos(data_inicio=None, data_fim=None):
         query = """
             SELECT categoria, COUNT(*) AS quantidade, COALESCE(SUM(valor), 0) AS total

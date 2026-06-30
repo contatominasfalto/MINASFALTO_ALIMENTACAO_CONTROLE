@@ -51,6 +51,9 @@ class Funcionario:
         return bool(result and result["total"])
 
     @staticmethod
-    def count():
-        result = fetch_one("SELECT COUNT(*) AS total FROM funcionarios")
+    def count(apenas_ativos=False):
+        query = "SELECT COUNT(*) AS total FROM funcionarios"
+        if apenas_ativos:
+            query += " WHERE ativo = TRUE"
+        result = fetch_one(query)
         return result["total"] if result else 0

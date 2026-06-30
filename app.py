@@ -1,3 +1,5 @@
+import json
+
 from flask import Flask, redirect, render_template, request, send_from_directory, session, url_for
 from flask_session import Session
 
@@ -19,6 +21,14 @@ def formatar_moeda(valor):
 
 def formatar_inteiro(valor):
     return f"{int(float(valor or 0)):,}".replace(",", ".")
+
+
+def calcular_variacao(atual, anterior):
+    atual = float(atual or 0)
+    anterior = float(anterior or 0)
+    if anterior == 0:
+        return None if atual else 0
+    return ((atual - anterior) / anterior) * 100
 
 
 def create_app():
@@ -50,17 +60,31 @@ def create_app():
 
     @app.route("/")
     def index():
-        total_funcionarios = Funcionario.count()
-        total_refeicoes = Refeicao.count()
-        custo_total = Custo.total_geral()
-        ultimas_refeicoes = Refeicao.listar(limit=5)
+        estatisticas = Refeicao.estatisticas_dashboard()
+        custos_extras = Custo.estatisticas_dashboard()
+        evolucao = estatisticas["evolucao"]
+        chart_data = {
+            "labels": [item["nome"] for item in evolucao],
+            "values": [float(item["total"] or 0) for item in evolucao],
+            "mode": "currency",
+        }
 
         return render_template(
             "index.html",
-            total_funcionarios=total_funcionarios,
-            total_refeicoes=total_refeicoes,
-            custo_total=custo_total,
-            ultimas_refeicoes=ultimas_refeicoes,
+            funcionarios_ativos=Funcionario.count(apenas_ativos=True),
+            estatisticas=estatisticas,
+            custos_extras=custos_extras,
+            custo_operacional=float(estatisticas["custo"] or 0) + float(custos_extras["total"] or 0),
+            variacao_alimentacoes=calcular_variacao(
+                estatisticas["alimentacoes_mes"],
+                estatisticas["alimentacoes_mes_anterior"],
+            ),
+            variacao_custo=calcular_variacao(
+                estatisticas["custo_mes"],
+                estatisticas["custo_mes_anterior"],
+            ),
+            dashboard_chart_data=json.dumps(chart_data),
+            ultimas_refeicoes=Refeicao.listar(limit=5),
         )
 
     @app.route("/logo.jpg")

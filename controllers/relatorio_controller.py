@@ -79,24 +79,28 @@ def _montar_contexto_relatorio():
         "funcionario": {
             "titulo": "Alimentacoes por funcionario",
             "rotulo": "Funcionario",
+            "rotulo_itens": "Funcionarios listados",
             "dados": Refeicao.resumo_por_funcionario(data_inicio, data_fim),
             "valor_grafico": "quantidade",
         },
         "restaurante": {
             "titulo": "Custo por restaurante",
             "rotulo": "Restaurante",
+            "rotulo_itens": "Restaurantes listados",
             "dados": Refeicao.resumo_por_restaurante(data_inicio, data_fim),
             "valor_grafico": "total",
         },
         "mensal": {
             "titulo": "Custo mensal com alimentacao",
             "rotulo": "Mes",
+            "rotulo_itens": "Meses no periodo",
             "dados": Refeicao.resumo_por_mes(data_inicio, data_fim),
             "valor_grafico": "total",
         },
         "custos": {
             "titulo": "Custos extras por categoria",
             "rotulo": "Categoria",
+            "rotulo_itens": "Categorias listadas",
             "dados": Custo.resumo_custos(data_inicio, data_fim),
             "valor_grafico": "total",
         },
@@ -272,7 +276,16 @@ def _pdf_primeira_pagina(contexto, relatorio, periodo, linhas):
         _pdf_card(40, 492, 220, 42, "Total de alimentacoes", _inteiro(contexto["total_quantidade"]))
     )
     comandos.extend(_pdf_card(278, 492, 220, 42, "Valor total", _moeda(contexto["total_valor"])))
-    comandos.extend(_pdf_card(516, 492, 220, 42, "Itens no relatorio", str(len(contexto["dados"]))))
+    comandos.extend(
+        _pdf_card(
+            516,
+            492,
+            220,
+            42,
+            relatorio["rotulo_itens"],
+            str(len(contexto["dados"])),
+        )
+    )
     comandos.extend(_pdf_chart(40, 245, 760, 220, contexto, relatorio))
     comandos.extend(_pdf_table(40, 40, 760, relatorio, linhas))
     return comandos

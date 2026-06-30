@@ -201,3 +201,97 @@ class Refeicao:
     def count():
         result = fetch_one("SELECT COUNT(*) AS total FROM refeicoes")
         return result["total"] if result else 0
+
+    @staticmethod
+    def estatisticas_dashboard():
+        resumo = fetch_one(
+            """
+            SELECT
+                COUNT(*) AS registros,
+                COALESCE(SUM(quantidade), 0) AS alimentacoes,
+                COALESCE(SUM(CASE WHEN valor_total > 0 THEN valor_total ELSE valor END), 0) AS custo,
+                COALESCE(
+                    SUM(CASE WHEN valor_total > 0 THEN valor_total ELSE valor END)
+                    / NULLIF(SUM(quantidade), 0),
+                    0
+                ) AS custo_medio,
+                COUNT(DISTINCT CASE
+                    WHEN COALESCE(numero_nota, '') <> '' THEN
+                        CONCAT(numero_nota, '|', data_refeicao, '|', COALESCE(fornecedor_id, 0))
+                    ELSE CONCAT('registro-', id)
+                END) AS lancamentos
+            FROM refeicoes
+            """
+        ) or {}
+
+        periodos = fetch_one(
+            """
+            SELECT
+                COALESCE(SUM(CASE
+                    WHEN data_refeicao >= DATE_FORMAT(CURDATE(), '%%Y-%%m-01')
+                    THEN quantidade ELSE 0 END), 0) AS alimentacoes_mes,
+                COALESCE(SUM(CASE
+                    WHEN data_refeicao >= DATE_FORMAT(CURDATE(), '%%Y-%%m-01')
+                    THEN CASE WHEN valor_total > 0 THEN valor_total ELSE valor END
+                    ELSE 0 END), 0) AS custo_mes,
+                COALESCE(SUM(CASE
+                    WHEN data_refeicao >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%%Y-%%m-01')
+                     AND data_refeicao < DATE_FORMAT(CURDATE(), '%%Y-%%m-01')
+                    THEN quantidade ELSE 0 END), 0) AS alimentacoes_mes_anterior,
+                COALESCE(SUM(CASE
+                    WHEN data_refeicao >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%%Y-%%m-01')
+                     AND data_refeicao < DATE_FORMAT(CURDATE(), '%%Y-%%m-01')
+                    THEN CASE WHEN valor_total > 0 THEN valor_total ELSE valor END
+                    ELSE 0 END), 0) AS custo_mes_anterior
+            FROM refeicoes
+            """
+        ) or {}
+
+        evolucao = fetch_all(
+            """
+            SELECT
+                DATE_FORMAT(data_refeicao, '%%Y-%%m') AS nome,
+                COALESCE(SUM(quantidade), 0) AS quantidade,
+                COALESCE(SUM(CASE WHEN valor_total > 0 THEN valor_total ELSE valor END), 0) AS total
+            FROM refeicoes
+            WHERE data_refeicao >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 11 MONTH), '%%Y-%%m-01')
+            GROUP BY DATE_FORMAT(data_refeicao, '%%Y-%%m')
+            ORDER BY nome
+            """
+        )
+
+        top_funcionarios = fetch_all(
+            """
+            SELECT
+                f.nome,
+                COALESCE(SUM(r.quantidade), 0) AS quantidade,
+                COALESCE(SUM(CASE WHEN r.valor_total > 0 THEN r.valor_total ELSE r.valor END), 0) AS total
+            FROM refeicoes r
+            INNER JOIN funcionarios f ON f.id = r.funcionario_id
+            GROUP BY f.id, f.nome
+            ORDER BY quantidade DESC, total DESC
+            LIMIT 5
+            """
+        )
+
+        top_restaurantes = fetch_all(
+            """
+            SELECT
+                COALESCE(fr.nome, 'Nao informado') AS nome,
+                COALESCE(SUM(r.quantidade), 0) AS quantidade,
+                COALESCE(SUM(CASE WHEN r.valor_total > 0 THEN r.valor_total ELSE r.valor END), 0) AS total
+            FROM refeicoes r
+            LEFT JOIN fornecedores fr ON fr.id = r.fornecedor_id
+            GROUP BY fr.id, fr.nome
+            ORDER BY total DESC, quantidade DESC
+            LIMIT 5
+            """
+        )
+
+        return {
+            **resumo,
+            **periodos,
+            "evolucao": evolucao,
+            "top_funcionarios": top_funcionarios,
+            "top_restaurantes": top_restaurantes,
+        }

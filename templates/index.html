@@ -1,39 +1,195 @@
 {% extends "base.html" %}
 
+{% macro variacao(valor, descricao) %}
+    {% if valor is none %}
+        <span class="trend neutral">Sem base anterior</span>
+    {% elif valor > 0 %}
+        <span class="trend up">▲ {{ ("%.1f"|format(valor))|replace(".", ",") }}% {{ descricao }}</span>
+    {% elif valor < 0 %}
+        <span class="trend down">▼ {{ ("%.1f"|format(valor|abs))|replace(".", ",") }}% {{ descricao }}</span>
+    {% else %}
+        <span class="trend neutral">● Estável {{ descricao }}</span>
+    {% endif %}
+{% endmacro %}
+
 {% block content %}
-<section class="page-header">
+<section class="page-header dashboard-heading">
     <div>
-        <p class="eyebrow">Visao geral</p>
-        <h2>Dashboard de alimentacao</h2>
+        <p class="eyebrow">Visão gerencial</p>
+        <h2>Dashboard de alimentação</h2>
+        <p class="page-subtitle">Indicadores consolidados de consumo e custos.</p>
     </div>
+    <div class="period-badge">Atualizado com todos os lançamentos</div>
 </section>
 
-<section class="metrics">
+<section class="metrics metrics-four">
     <article class="metric-card">
-        <span>Funcionarios</span>
-        <strong>{{ total_funcionarios }}</strong>
+        <span>Alimentações servidas</span>
+        <strong>{{ estatisticas.alimentacoes|inteiro }}</strong>
+        <small>Soma das quantidades lançadas</small>
     </article>
     <article class="metric-card">
-        <span>Refeicoes lancadas</span>
-        <strong>{{ total_refeicoes }}</strong>
+        <span>Custo com alimentação</span>
+        <strong>{{ estatisticas.custo|moeda }}</strong>
+        <small>Sem custos extras</small>
     </article>
     <article class="metric-card">
-        <span>Custo total</span>
-        <strong>{{ custo_total|moeda }}</strong>
+        <span>Custo médio por alimentação</span>
+        <strong>{{ estatisticas.custo_medio|moeda }}</strong>
+        <small>Valor total ÷ quantidade</small>
+    </article>
+    <article class="metric-card">
+        <span>Funcionários ativos</span>
+        <strong>{{ funcionarios_ativos|inteiro }}</strong>
+        <small>Base atual de colaboradores</small>
     </article>
 </section>
 
-<section class="panel">
+<section class="dashboard-grid">
+    <article class="panel dashboard-summary">
+        <header>
+            <div>
+                <p class="panel-kicker">Mês atual</p>
+                <h3>Ritmo de consumo</h3>
+            </div>
+        </header>
+        <div class="month-metrics">
+            <div>
+                <span>Alimentações</span>
+                <strong>{{ estatisticas.alimentacoes_mes|inteiro }}</strong>
+                {{ variacao(variacao_alimentacoes, "vs. mês anterior") }}
+            </div>
+            <div>
+                <span>Custo do mês</span>
+                <strong>{{ estatisticas.custo_mes|moeda }}</strong>
+                {{ variacao(variacao_custo, "vs. mês anterior") }}
+            </div>
+        </div>
+        <div class="cost-breakdown">
+            <div>
+                <span>Custos extras acumulados</span>
+                <strong>{{ custos_extras.total|moeda }}</strong>
+            </div>
+            <div>
+                <span>Custo operacional acumulado</span>
+                <strong>{{ custo_operacional|moeda }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel dashboard-summary">
+        <header>
+            <div>
+                <p class="panel-kicker">Base de dados</p>
+                <h3>Leitura dos registros</h3>
+            </div>
+        </header>
+        <div class="data-quality-list">
+            <div>
+                <span>Lançamentos/notas</span>
+                <strong>{{ estatisticas.lancamentos|inteiro }}</strong>
+            </div>
+            <div>
+                <span>Linhas de funcionários</span>
+                <strong>{{ estatisticas.registros|inteiro }}</strong>
+            </div>
+            <p>Uma nota pode conter vários funcionários e cada linha pode registrar mais de uma alimentação.</p>
+        </div>
+    </article>
+</section>
+
+<section class="panel chart-panel dashboard-chart">
     <header>
-        <h3>Ultimos lancamentos</h3>
+        <div>
+            <p class="panel-kicker">Últimos 12 meses</p>
+            <h3>Evolução do custo com alimentação</h3>
+        </div>
+    </header>
+    <div class="chart-wrap">
+        <canvas id="report-chart" height="360"></canvas>
+    </div>
+    <script id="report-chart-data" type="application/json">{{ dashboard_chart_data|safe }}</script>
+</section>
+
+<section class="ranking-grid">
+    <article class="panel">
+        <header>
+            <div>
+                <p class="panel-kicker">Ranking de consumo</p>
+                <h3>Top 5 funcionários</h3>
+            </div>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Funcionário</th>
+                        <th>Alimentações</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in estatisticas.top_funcionarios %}
+                    <tr>
+                        <td><strong>{{ loop.index }}.</strong> {{ item.nome }}</td>
+                        <td>{{ item.quantidade|inteiro }}</td>
+                        <td>{{ item.total|moeda }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">Nenhum lançamento encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel">
+        <header>
+            <div>
+                <p class="panel-kicker">Concentração de gastos</p>
+                <h3>Top 5 restaurantes</h3>
+            </div>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Restaurante</th>
+                        <th>Alimentações</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in estatisticas.top_restaurantes %}
+                    <tr>
+                        <td><strong>{{ loop.index }}.</strong> {{ item.nome }}</td>
+                        <td>{{ item.quantidade|inteiro }}</td>
+                        <td>{{ item.total|moeda }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">Nenhum lançamento encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="panel recent-panel">
+    <header>
+        <div>
+            <p class="panel-kicker">Auditoria rápida</p>
+            <h3>Últimos lançamentos</h3>
+        </div>
     </header>
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>Funcionario</th>
+                    <th>Funcionário</th>
                     <th>Tipo</th>
                     <th>Data</th>
+                    <th>Quantidade</th>
                     <th>Valor</th>
                 </tr>
             </thead>
@@ -43,11 +199,12 @@
                     <td>{{ refeicao.funcionario_nome }}</td>
                     <td>{{ refeicao.tipo|capitalize }}</td>
                     <td>{{ refeicao.data_refeicao }}</td>
+                    <td>{{ refeicao.quantidade|inteiro }}</td>
                     <td>{{ refeicao.valor|moeda }}</td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="4">Nenhum lancamento encontrado.</td>
+                    <td colspan="5">Nenhum lançamento encontrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>
