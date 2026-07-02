@@ -15,14 +15,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const atualizarValor = () => {
             const option = fornecedorSelect.selectedOptions[0];
             const valor = Number(option?.dataset.valor || 0);
-            valorContratado.textContent = valor.toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL",
-            });
+            valorContratado.value = valor.toFixed(2);
         };
 
         fornecedorSelect.addEventListener("change", atualizarValor);
-        atualizarValor();
+        if (!valorContratado.value) {
+            atualizarValor();
+        }
     }
 
     const itensNota = document.querySelector("#itens-nota");

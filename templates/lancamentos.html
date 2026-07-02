@@ -47,10 +47,11 @@
         </div>
 
         <div class="contract-preview">
-            Valor aplicado à nota: <strong id="valor-contratado">R$ 0,00</strong>
-            {% if nota_edicao %}
-                <small>O valor histórico é preservado enquanto o restaurante não for alterado.</small>
-            {% endif %}
+            <label>
+                Valor unitário aplicado à nota
+                <input id="valor-contratado" type="number" name="valor_unitario" min="0" step="0.01" value="{{ nota_edicao.valor_unitario if nota_edicao else '' }}" required>
+            </label>
+            <small>Este valor pertence somente a esta nota e pode ser diferente do valor atual do restaurante.</small>
         </div>
 
         <section class="items-editor">

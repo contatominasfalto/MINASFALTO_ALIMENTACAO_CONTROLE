@@ -19,24 +19,37 @@ def index():
         numero_nota = request.form.get("numero_nota", "").strip()
         tipo = request.form.get("tipo")
         data_refeicao = request.form.get("data_refeicao")
+        valor_unitario_form = request.form.get("valor_unitario", "").strip()
         valor_extra = request.form.get("valor_extra") or "0"
         observacao = request.form.get("observacao", "").strip() or None
         funcionarios_ids = request.form.getlist("funcionario_id")
         quantidades = request.form.getlist("quantidade")
 
         fornecedor = Fornecedor.buscar_por_id(fornecedor_id) if fornecedor_id else None
+        try:
+            valor_unitario_informado = float(valor_unitario_form.replace(",", "."))
+        except (TypeError, ValueError):
+            valor_unitario_informado = None
+
         itens = [
             (funcionario_id, quantidade)
             for funcionario_id, quantidade in zip(funcionarios_ids, quantidades)
             if funcionario_id and quantidade
         ]
 
-        if not fornecedor_id or not tipo or not data_refeicao or not itens:
+        if (
+            not fornecedor_id
+            or not tipo
+            or not data_refeicao
+            or not itens
+            or valor_unitario_informado is None
+            or valor_unitario_informado < 0
+        ):
             flash("Preencha todos os campos obrigatorios.", "warning")
         elif not fornecedor:
             flash("Restaurante/fornecedor nao encontrado.", "warning")
         else:
-            valor_unitario = float(fornecedor["valor_refeicao"] or 0)
+            valor_unitario = valor_unitario_informado
 
             if editando:
                 itens_originais = Refeicao.buscar_grupo(
@@ -49,13 +62,6 @@ def index():
                 if not itens_originais:
                     flash("Nota original nao encontrada para edicao.", "warning")
                     return redirect(url_for("refeicoes.index"))
-
-                # Mantem o valor contratado na data do lancamento quando o
-                # restaurante da nota nao foi alterado.
-                if str(original_fornecedor_id) == str(fornecedor_id):
-                    valor_unitario = float(
-                        itens_originais[0].get("valor_unitario") or 0
-                    )
 
                 Refeicao.excluir_grupo(
                     original_numero_nota,

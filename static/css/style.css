@@ -474,6 +474,21 @@ button:hover {
     padding: 10px 12px;
 }
 
+.contract-preview label {
+    display: grid;
+    gap: 6px;
+}
+
+.contract-preview input {
+    background: #fff;
+    max-width: 220px;
+}
+
+.contract-preview small {
+    display: block;
+    margin-top: 7px;
+}
+
 .note-form {
     gap: 18px;
 }
@@ -670,11 +685,27 @@ th {
 }
 
 .report-filters {
+    display: grid;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.report-filter-fields {
     align-items: end;
     display: grid;
     gap: 16px;
-    grid-template-columns: minmax(250px, 1fr) minmax(220px, 1fr) 180px 180px 150px 150px;
-    margin-bottom: 20px;
+    grid-template-columns: minmax(210px, 1.3fr) minmax(190px, 1.1fr) minmax(155px, 0.8fr) minmax(155px, 0.8fr);
+}
+
+.report-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.report-filter-actions > * {
+    min-width: 150px;
 }
 
 .chart-panel {
@@ -785,8 +816,13 @@ th {
     .reports,
     .dashboard-grid,
     .ranking-grid,
-    .report-filters,
+    .report-filter-fields,
     .filter-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .report-filter-actions {
+        display: grid;
         grid-template-columns: 1fr;
     }
 

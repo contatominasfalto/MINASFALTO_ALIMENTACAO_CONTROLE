@@ -9,34 +9,38 @@
 </section>
 
 <form method="get" class="panel report-filters">
-    <label>
-        Tipo de relatorio
-        <select name="tipo_relatorio">
-            {% for valor, texto in opcoes_relatorio %}
-                <option value="{{ valor }}" {% if tipo_relatorio == valor %}selected{% endif %}>{{ texto }}</option>
-            {% endfor %}
-        </select>
-    </label>
-    <label>
-        Restaurante
-        <select name="fornecedor_id">
-            <option value="">Todos os restaurantes</option>
-            {% for fornecedor in fornecedores %}
-                <option value="{{ fornecedor.id }}" {% if fornecedor_id == fornecedor.id %}selected{% endif %}>{{ fornecedor.nome }}</option>
-            {% endfor %}
-        </select>
-    </label>
-    <label>
-        Inicio
-        <input type="date" name="data_inicio" value="{{ data_inicio or '' }}">
-    </label>
-    <label>
-        Fim
-        <input type="date" name="data_fim" value="{{ data_fim or '' }}">
-    </label>
-    <button type="submit">Gerar relatorio</button>
-    <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
-    <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
+    <div class="report-filter-fields">
+        <label>
+            Tipo de relatorio
+            <select name="tipo_relatorio">
+                {% for valor, texto in opcoes_relatorio %}
+                    <option value="{{ valor }}" {% if tipo_relatorio == valor %}selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Restaurante
+            <select name="fornecedor_id">
+                <option value="">Todos os restaurantes</option>
+                {% for fornecedor in fornecedores %}
+                    <option value="{{ fornecedor.id }}" {% if fornecedor_id == fornecedor.id %}selected{% endif %}>{{ fornecedor.nome }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Inicio
+            <input type="date" name="data_inicio" value="{{ data_inicio or '' }}">
+        </label>
+        <label>
+            Fim
+            <input type="date" name="data_fim" value="{{ data_fim or '' }}">
+        </label>
+    </div>
+    <div class="report-filter-actions">
+        <button type="submit">Gerar relatorio</button>
+        <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
+        <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
+    </div>
 </form>
 
 <section class="metrics">
