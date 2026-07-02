@@ -118,7 +118,7 @@ class Refeicao:
         )
 
     @staticmethod
-    def resumo_por_funcionario(data_inicio=None, data_fim=None):
+    def resumo_por_funcionario(data_inicio=None, data_fim=None, fornecedor_id=None):
         query = """
             SELECT
                 f.nome,
@@ -138,6 +138,10 @@ class Refeicao:
             filters.append("r.data_refeicao <= %s")
             params.append(data_fim)
 
+        if fornecedor_id:
+            filters.append("r.fornecedor_id = %s")
+            params.append(fornecedor_id)
+
         if filters:
             query += " WHERE " + " AND ".join(filters)
 
@@ -145,7 +149,7 @@ class Refeicao:
         return fetch_all(query, tuple(params))
 
     @staticmethod
-    def resumo_por_restaurante(data_inicio=None, data_fim=None):
+    def resumo_por_restaurante(data_inicio=None, data_fim=None, fornecedor_id=None):
         query = """
             SELECT
                 COALESCE(fr.nome, 'Nao informado') AS nome,
@@ -165,6 +169,10 @@ class Refeicao:
             filters.append("r.data_refeicao <= %s")
             params.append(data_fim)
 
+        if fornecedor_id:
+            filters.append("r.fornecedor_id = %s")
+            params.append(fornecedor_id)
+
         if filters:
             query += " WHERE " + " AND ".join(filters)
 
@@ -172,7 +180,7 @@ class Refeicao:
         return fetch_all(query, tuple(params))
 
     @staticmethod
-    def resumo_por_mes(data_inicio=None, data_fim=None):
+    def resumo_por_mes(data_inicio=None, data_fim=None, fornecedor_id=None):
         query = """
             SELECT
                 substr(r.data_refeicao, 1, 7) AS nome,
@@ -190,6 +198,10 @@ class Refeicao:
         if data_fim:
             filters.append("r.data_refeicao <= %s")
             params.append(data_fim)
+
+        if fornecedor_id:
+            filters.append("r.fornecedor_id = %s")
+            params.append(fornecedor_id)
 
         if filters:
             query += " WHERE " + " AND ".join(filters)

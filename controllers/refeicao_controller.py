@@ -36,7 +36,27 @@ def index():
         elif not fornecedor:
             flash("Restaurante/fornecedor nao encontrado.", "warning")
         else:
+            valor_unitario = float(fornecedor["valor_refeicao"] or 0)
+
             if editando:
+                itens_originais = Refeicao.buscar_grupo(
+                    original_numero_nota,
+                    original_data_refeicao,
+                    original_fornecedor_id,
+                    original_refeicao_id,
+                )
+
+                if not itens_originais:
+                    flash("Nota original nao encontrada para edicao.", "warning")
+                    return redirect(url_for("refeicoes.index"))
+
+                # Mantem o valor contratado na data do lancamento quando o
+                # restaurante da nota nao foi alterado.
+                if str(original_fornecedor_id) == str(fornecedor_id):
+                    valor_unitario = float(
+                        itens_originais[0].get("valor_unitario") or 0
+                    )
+
                 Refeicao.excluir_grupo(
                     original_numero_nota,
                     original_data_refeicao,
@@ -44,7 +64,6 @@ def index():
                     original_refeicao_id,
                 )
 
-            valor_unitario = float(fornecedor["valor_refeicao"] or 0)
             valor_extra_float = float(valor_extra or 0)
             lancamentos = 0
 
@@ -130,6 +149,7 @@ def _buscar_nota_edicao():
         "numero_nota": primeiro["numero_nota"] or "",
         "tipo": primeiro["tipo"],
         "data_refeicao": primeiro["data_refeicao"],
+        "valor_unitario": primeiro["valor_unitario"] or 0,
         "valor_extra": sum(item["valor_extra"] or 0 for item in itens),
         "observacao": primeiro["observacao"] or "",
         "itens": itens,

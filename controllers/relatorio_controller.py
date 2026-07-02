@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import Blueprint, Response, render_template, request
 
 from models.custo import Custo
+from models.fornecedor import Fornecedor
 from models.refeicao import Refeicao
 
 
@@ -74,27 +75,39 @@ def _montar_contexto_relatorio():
     data_inicio = request.args.get("data_inicio") or None
     data_fim = request.args.get("data_fim") or None
     tipo_relatorio = request.args.get("tipo_relatorio") or "funcionario"
+    fornecedor_id = _fornecedor_id_valido(request.args.get("fornecedor_id"))
+    fornecedores = Fornecedor.listar()
+    fornecedor_selecionado = next(
+        (item for item in fornecedores if item["id"] == fornecedor_id),
+        None,
+    )
+    if fornecedor_id and not fornecedor_selecionado:
+        fornecedor_id = None
 
     relatorios = {
         "funcionario": {
             "titulo": "Alimentacoes por funcionario",
             "rotulo": "Funcionario",
             "rotulo_itens": "Funcionarios listados",
-            "dados": Refeicao.resumo_por_funcionario(data_inicio, data_fim),
+            "dados": Refeicao.resumo_por_funcionario(
+                data_inicio, data_fim, fornecedor_id
+            ),
             "valor_grafico": "quantidade",
         },
         "restaurante": {
             "titulo": "Custo por restaurante",
             "rotulo": "Restaurante",
             "rotulo_itens": "Restaurantes listados",
-            "dados": Refeicao.resumo_por_restaurante(data_inicio, data_fim),
+            "dados": Refeicao.resumo_por_restaurante(
+                data_inicio, data_fim, fornecedor_id
+            ),
             "valor_grafico": "total",
         },
         "mensal": {
             "titulo": "Custo mensal com alimentacao",
             "rotulo": "Mes",
             "rotulo_itens": "Meses no periodo",
-            "dados": Refeicao.resumo_por_mes(data_inicio, data_fim),
+            "dados": Refeicao.resumo_por_mes(data_inicio, data_fim, fornecedor_id),
             "valor_grafico": "total",
         },
         "custos": {
@@ -146,6 +159,9 @@ def _montar_contexto_relatorio():
         "data_inicio": data_inicio,
         "data_fim": data_fim,
         "tipo_relatorio": tipo_relatorio,
+        "fornecedor_id": fornecedor_id,
+        "fornecedores": fornecedores,
+        "fornecedor_selecionado": fornecedor_selecionado,
         "relatorio": relatorio,
         "dados": dados,
         "total_quantidade": total_quantidade,
@@ -158,6 +174,15 @@ def _montar_contexto_relatorio():
             ("custos", "Custos extras por categoria"),
         ],
     }
+
+
+def _fornecedor_id_valido(valor):
+    try:
+        fornecedor_id = int(valor)
+    except (TypeError, ValueError):
+        return None
+
+    return fornecedor_id if fornecedor_id > 0 else None
 
 
 # ============================================================
@@ -189,6 +214,8 @@ def _montar_excel_html(contexto):
         )
 
     periodo = _formatar_periodo(contexto["data_inicio"], contexto["data_fim"])
+    restaurante = contexto.get("fornecedor_selecionado")
+    restaurante_texto = restaurante["nome"] if restaurante else "Todos"
 
     return f"""
     <html>
@@ -209,6 +236,7 @@ def _montar_excel_html(contexto):
         </div>
         <h2>{escape(relatorio["titulo"])}</h2>
         <p>Periodo: {escape(periodo)}</p>
+        <p>Restaurante: {escape(restaurante_texto)}</p>
         <table>
             <thead>
                 <tr>
@@ -272,6 +300,11 @@ def _pdf_primeira_pagina(contexto, relatorio, periodo, linhas):
     comandos.extend(_pdf_text(76, 552, "Relatorio gerencial", 8, "0.31 0.30 0.28"))
     comandos.extend(_pdf_text(190, 568, relatorio["titulo"], 17, "0.18 0.18 0.19"))
     comandos.extend(_pdf_text(190, 550, f"Periodo: {periodo}", 9, "0.31 0.30 0.28"))
+    restaurante = contexto.get("fornecedor_selecionado")
+    restaurante_texto = restaurante["nome"] if restaurante else "Todos"
+    comandos.extend(
+        _pdf_text(500, 550, f"Restaurante: {restaurante_texto}"[:52], 9, "0.31 0.30 0.28")
+    )
     comandos.extend(
         _pdf_card(40, 492, 220, 42, "Total de alimentacoes", _inteiro(contexto["total_quantidade"]))
     )

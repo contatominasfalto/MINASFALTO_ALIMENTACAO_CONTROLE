@@ -18,6 +18,15 @@
         </select>
     </label>
     <label>
+        Restaurante
+        <select name="fornecedor_id">
+            <option value="">Todos os restaurantes</option>
+            {% for fornecedor in fornecedores %}
+                <option value="{{ fornecedor.id }}" {% if fornecedor_id == fornecedor.id %}selected{% endif %}>{{ fornecedor.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
         Inicio
         <input type="date" name="data_inicio" value="{{ data_inicio or '' }}">
     </label>
@@ -26,8 +35,8 @@
         <input type="date" name="data_fim" value="{{ data_fim or '' }}">
     </label>
     <button type="submit">Gerar relatorio</button>
-    <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
-    <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
+    <a class="button secondary" href="{{ url_for('relatorios.exportar_pdf', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar PDF</a>
+    <a class="button secondary" href="{{ url_for('relatorios.exportar_excel', tipo_relatorio=tipo_relatorio, fornecedor_id=fornecedor_id or '', data_inicio=data_inicio or '', data_fim=data_fim or '') }}">Exportar Excel</a>
 </form>
 
 <section class="metrics">
