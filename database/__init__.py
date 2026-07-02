@@ -53,4 +53,4 @@ def execute(query, params=None):
 
 def init_database():
     """Inicializa o banco com as tabelas se não existirem"""
-    print("✅ Banco de dados MySQL conectado com sucesso!")
+    print("Banco de dados MySQL conectado com sucesso!")
